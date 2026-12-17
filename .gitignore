@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+
+# Environnement virtuel uv
+.venv/
+
+# Caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Variables d'environnement et secrets (clés API LLM, etc.)
+.env
+.env.local
+
+# Fichiers système et éditeurs
+.DS_Store
+.vscode/
+.idea/
+
+
+# Livrables générés localement
+livrables/
