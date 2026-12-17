@@ -26,6 +26,18 @@ def build_request(notes: str, metadata: dict) -> SendMessageRequest:
     return SendMessageRequest(message=Message(role=Role.ROLE_USER, message_id=str(uuid.uuid4()), parts=parts))
 
 
+def restore_ints(value):
+    """Les DataParts (protobuf `Value`) renvoient tous les nombres en float : 1 -> 1.0.
+    On rétablit les entiers pour produire un JSON propre (compteurs, etc.)."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {k: restore_ints(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [restore_ints(v) for v in value]
+    return value
+
+
 def save_artifact(artifact: Artifact, out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / (artifact.name or artifact.artifact_id)
@@ -33,7 +45,10 @@ def save_artifact(artifact: Artifact, out_dir: Path) -> Path:
     if part.HasField("raw"):
         path.write_bytes(part.raw)
     elif part.HasField("data"):
-        path.write_text(json.dumps(get_data_parts([part])[0], ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(
+            json.dumps(restore_ints(get_data_parts([part])[0]), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
     else:
         path.write_text(part.text, encoding="utf-8")
     return path
