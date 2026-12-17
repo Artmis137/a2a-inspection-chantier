@@ -48,3 +48,10 @@ async def test_invalid_metadata_is_rejected():
     events = await send("Fissure P1", {"inspection_date": "pas-une-date"})
     states = [e.status_update.status.state for e in events if e.HasField("status_update")]
     assert states[-1] == TaskState.TASK_STATE_REJECTED
+
+
+async def test_demo_page_is_served():
+    async with make_http() as http:
+        response = await http.get("/demo")
+    assert response.status_code == 200
+    assert "rest/message:send" in response.text

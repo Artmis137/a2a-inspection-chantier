@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Inspection Chantier · Démo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --navy: #1F3A5F; --ink: #1d2530; --muted: #5b6676; --line: #e3e7ee; --bg: #f6f8fb;
+    --crit: #c0392b; --crit-bg: #fbe5e3; --maj: #b9650c; --maj-bg: #fdeedb;
+    --min: #8a6d00; --min-bg: #fff6cf; --info: #4a5568; --info-bg: #edf0f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: 20px 32px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 32px 48px; display: grid; gap: 20px; grid-template-columns: 380px 1fr; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 4px; }
+  input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; color: inherit; }
+  textarea { min-height: 220px; resize: vertical; font-size: 14px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { font: inherit; border-radius: 6px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button.primary { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; width: 100%; margin-top: 16px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .link { background: none; border: none; color: var(--navy); padding: 0; text-decoration: underline; font-size: 13px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat { border-radius: 8px; padding: 12px; }
+  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; }
+  .critique { background: var(--crit-bg); color: var(--crit); }
+  .majeur { background: var(--maj-bg); color: var(--maj); }
+  .mineur { background: var(--min-bg); color: var(--min); }
+  .info { background: var(--info-bg); color: var(--info); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 8px; border-bottom: 1px solid var(--line); }
+  td:first-child, td:nth-child(2) { white-space: nowrap; }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  .downloads { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status { color: var(--muted); font-size: 14px; min-height: 21px; }
+  .error { color: var(--crit); }
+  .empty { color: var(--muted); text-align: center; padding: 48px 0; }
+  .alert { background: var(--crit-bg); color: var(--crit); border-radius: 8px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+  .results { display: grid; gap: 16px; align-content: start; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent Inspection Chantier</h1>
+  <p>Notes de terrain → observations structurées → rapport et tableau Excel · protocole A2A</p>
+</header>
+<main>
+  <section class="card">
+    <form id="form">
+      <label for="notes">Notes de terrain <button type="button" class="link" id="example">exemple</button></label>
+      <textarea id="notes" placeholder="Une observation par ligne…" required></textarea>
+      <div class="row">
+        <div><label for="project">Projet</label><input id="project"></div>
+        <div><label for="site">Site</label><input id="site"></div>
+      </div>
+      <div class="row">
+        <div><label for="inspector">Inspecteur</label><input id="inspector"></div>
+        <div><label for="date">Date</label><input id="date" type="date"></div>
+      </div>
+      <button class="primary" id="submit" type="submit">Générer le rapport</button>
+    </form>
+  </section>
+
+  <section class="results" id="results">
+    <div class="status" id="status"></div>
+    <div class="card empty" id="placeholder">Les observations structurées apparaîtront ici.</div>
+  </section>
+</main>
+
+<script>
+const EXAMPLE = `- Fissure verticale sur poteau P3 niveau R+1 axe B, ouverture 0,4 mm
+- Garde-corps manquant en rive de dalle R+2, risque de chute
+- Armatures apparentes et corrodées en sous-face de balcon B2
+- Dalot D4 au PK 12+350 ensablé aux deux tiers
+- Nids de poule sur la piste PK 3+200, légers
+- Réservations gaines conformes au plan`;
+const LABELS = { critique: "Critique", majeur: "Majeur", mineur: "Mineur", info: "Info" };
+const CATEGORIES = { securite: "Sécurité", structure: "Structure", fissure: "Fissure", corrosion: "Corrosion", beton: "Béton", humidite: "Humidité", geometrie: "Géométrie", chaussee: "Chaussée", hydraulique: "Hydraulique", autre: "Autre" };
+const $ = (id) => document.getElementById(id);
+$("date").valueAsDate = new Date();
+$("example").onclick = () => { $("notes").value = EXAMPLE; $("project").value = "Résidence Les Tilleuls"; $("site").value = "Bât. A"; };
+
+const esc = (s) => String(s ?? "—").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function download(name, blob) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function render(task) {
+  const arts = Object.fromEntries((task.artifacts || []).map((a) => [a.name, a.parts[0]]));
+  const report = arts["inspection.json"].data;
+  const s = report.summary;
+  const rows = report.observations.map((o) => `
+    <tr><td>${esc(o.id)}</td><td><span class="pill ${o.severity}">${LABELS[o.severity]}</span></td>
+    <td>${esc(CATEGORIES[o.category] || o.category)}</td><td>${esc(o.element)}</td><td>${esc(o.location)}</td>
+    <td>${esc(o.description)}<br><small style="color:var(--muted)">${esc(o.recommended_action)}</small></td></tr>`).join("");
+  $("results").innerHTML = `
+    <div class="status">${report.observations.length} observation(s) · tâche ${esc(task.id.slice(0, 8))}</div>
+    <div class="stats">${Object.keys(LABELS).map((k) => `<div class="stat ${k}"><b>${Math.round(s[k])}</b><span>${LABELS[k]}</span></div>`).join("")}</div>
+    ${s.critique ? '<div class="alert">Au moins une observation critique impose une mise en sécurité.</div>' : ""}
+    <div class="card"><table><thead><tr><th>Réf.</th><th>Gravité</th><th>Catégorie</th><th>Élément</th><th>Localisation</th><th>Description / action</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="downloads">
+      <button id="dl-xlsx">Télécharger l'Excel</button>
+      <button id="dl-md">Télécharger le rapport (.md)</button>
+      <button id="dl-json">Télécharger le JSON</button>
+    </div>`;
+  const bytes = Uint8Array.from(atob(arts["inspection.xlsx"].raw), (c) => c.charCodeAt(0));
+  $("dl-xlsx").onclick = () => download("inspection.xlsx", new Blob([bytes], { type: arts["inspection.xlsx"].mediaType }));
+  $("dl-md").onclick = () => download("rapport.md", new Blob([arts["rapport.md"].text], { type: "text/markdown" }));
+  $("dl-json").onclick = () => download("inspection.json", new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+}
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("submit").disabled = true;
+  $("status").className = "status"; $("status").textContent = "Analyse en cours…";
+  const metadata = Object.fromEntries(
+    [["project", "project"], ["site", "site"], ["inspector", "inspector"], ["inspection_date", "date"]]
+      .map(([k, id]) => [k, $(id).value.trim()]).filter(([, v]) => v));
+  const parts = [{ text: $("notes").value }];
+  if (Object.keys(metadata).length) parts.push({ data: metadata });
+  try {
+    const res = await fetch("rest/message:send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "A2A-Version": "1.0" },
+      body: JSON.stringify({ message: { role: "ROLE_USER", messageId: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, parts } }),
+    });
+    const body = await res.json();
+    const task = body.task;
+    if (!res.ok || !task) throw new Error(body.message || `HTTP ${res.status}`);
+    if (task.status.state !== "TASK_STATE_COMPLETED") {
+      const msg = task.status.message?.parts?.[0]?.text || task.status.state;
+      throw new Error(msg);
+    }
+    render(task);
+  } catch (err) {
+    $("status").className = "status error"; $("status").textContent = `Erreur : ${err.message}`;
+  } finally {
+    $("submit").disabled = false;
+  }
+};
+</script>
+</body>
+</html>

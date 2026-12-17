@@ -1,6 +1,7 @@
 """Application ASGI exposant l'agent en JSON-RPC et en REST (HTTP+JSON)."""
 
 import logging
+from importlib.resources import files
 
 import uvicorn
 from a2a.server.request_handlers import DefaultRequestHandler
@@ -8,7 +9,7 @@ from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes, c
 from a2a.server.tasks import InMemoryTaskStore
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
 
 from agent_to_agent.card import JSONRPC_PATH, REST_PATH, build_agent_card
@@ -18,6 +19,14 @@ from agent_to_agent.executor import InspectionAgentExecutor
 
 async def health(_: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
+
+
+DEMO_HTML = files("agent_to_agent").joinpath("static/demo.html").read_text(encoding="utf-8")
+
+
+async def demo(_: Request) -> HTMLResponse:
+    """Page de démonstration : appelle l'agent via l'API REST A2A depuis le navigateur."""
+    return HTMLResponse(DEMO_HTML)
 
 
 def create_app(settings: Settings | None = None) -> Starlette:
@@ -33,6 +42,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
     # L'ordre compte : les routes REST montent un préfixe /{tenant} générique en dernier.
     routes = [
         Route("/health", health, methods=["GET"]),
+        Route("/demo", demo, methods=["GET"]),
         *create_agent_card_routes(card),
         *create_jsonrpc_routes(handler, rpc_url=JSONRPC_PATH),
         *create_rest_routes(handler, path_prefix=REST_PATH),
