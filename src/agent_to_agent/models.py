@@ -10,7 +10,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field, computed_field
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1 : ajout des catégories chaussee et hydraulique (compatible)
 
 
 class Severity(StrEnum):
@@ -28,6 +28,8 @@ class Category(StrEnum):
     BETON = "beton"  # éclatement, nid de cailloux, ségrégation
     HUMIDITE = "humidite"
     GEOMETRIE = "geometrie"  # aplomb, planéité, tolérances
+    CHAUSSEE = "chaussee"  # pistes et routes : nid-de-poule, ornière, ravinement, tôle ondulée
+    HYDRAULIQUE = "hydraulique"  # ouvrages hydrauliques : affouillement, ensablement, obstruction
     AUTRE = "autre"
 
 
@@ -37,6 +39,33 @@ RECOMMENDED_ACTIONS: dict[Severity, str] = {
     Severity.MINEUR: "À surveiller, reprise lors des finitions.",
     Severity.INFO: "Aucune action requise.",
 }
+
+# Actions spécifiques qui remplacent l'action générique pour un couple (catégorie, gravité).
+CATEGORY_ACTIONS: dict[tuple[Category, Severity], str] = {
+    (Category.SECURITE, Severity.CRITIQUE): (
+        "Arrêt du poste et mise en sécurité immédiate (balisage, protection collective), "
+        "information du coordonnateur SPS."
+    ),
+    (
+        Category.SECURITE,
+        Severity.MAJEUR,
+    ): "Mise en conformité avant reprise du poste, contrôle par le chef de chantier.",
+    (Category.CORROSION, Severity.MAJEUR): (
+        "Purge du béton, traitement des aciers et ragréage sous 15 jours, avis du BET structure."
+    ),
+    (Category.HUMIDITE, Severity.MINEUR): "Rechercher l'origine de l'eau et surveiller l'évolution.",
+    (Category.HYDRAULIQUE, Severity.MAJEUR): (
+        "Curage ou protection anti-affouillement à programmer avant la saison des pluies."
+    ),
+    (Category.CHAUSSEE, Severity.CRITIQUE): (
+        "Signalisation immédiate de la coupure, itinéraire de déviation, intervention d'urgence."
+    ),
+    (Category.CHAUSSEE, Severity.MINEUR): "Reprofilage ou rechargement lors de l'entretien courant.",
+}
+
+
+def recommended_action(category: Category, severity: Severity) -> str:
+    return CATEGORY_ACTIONS.get((category, severity), RECOMMENDED_ACTIONS[severity])
 
 
 class Measure(BaseModel):

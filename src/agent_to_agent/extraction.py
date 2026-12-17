@@ -14,13 +14,13 @@ import unicodedata
 from typing import Protocol
 
 from agent_to_agent.models import (
-    RECOMMENDED_ACTIONS,
     Category,
     InspectionContext,
     InspectionReport,
     Measure,
     Observation,
     Severity,
+    recommended_action,
 )
 
 
@@ -61,6 +61,37 @@ CATEGORY_KEYWORDS: list[tuple[Category, tuple[str, ...]]] = [
     (Category.FISSURE, ("fissur", "lezard")),
     (Category.STRUCTURE, ("fleche", "tassement", "deversement", "flambement", "effondr")),
     (
+        Category.HYDRAULIQUE,
+        (
+            "affouill",
+            "ensabl",
+            "envas",
+            "obstru",
+            "colmat",
+            "bouche",
+            "erosion",
+            "submersion",
+            "debordement",
+            "exutoire",
+        ),
+    ),
+    (
+        Category.CHAUSSEE,
+        (
+            "nid de poule",
+            "nids de poule",
+            "nid-de-poule",
+            "nids-de-poule",
+            "orniere",
+            "ravin",
+            "tole ondulee",
+            "bourbier",
+            "perte de materiaux",
+            "coupure",
+            "impraticable",
+        ),
+    ),
+    (
         Category.HUMIDITE,
         ("humid", "infiltr", "fuite", "condensation", "moisiss", "capillaire", "venue d'eau", "venues d'eau"),
     ),
@@ -86,7 +117,20 @@ CATEGORY_KEYWORDS: list[tuple[Category, tuple[str, ...]]] = [
 SEVERITY_KEYWORDS: list[tuple[Severity, tuple[str, ...]]] = [
     (
         Severity.CRITIQUE,
-        ("critique", "urgent", "danger", "grave", "effondr", "instable", "manquant", "absent", "non protege"),
+        (
+            "critique",
+            "urgent",
+            "danger",
+            "grave",
+            "effondr",
+            "instable",
+            "manquant",
+            "absent",
+            "non protege",
+            "coupure",
+            "coupee",
+            "impraticable",
+        ),
     ),
     (Severity.MAJEUR, ("majeur", "important", "significati", "traversant", "evolutive", "actif")),
     (Severity.MINEUR, ("mineur", "leger", "legere", "superficiel", "faible", "ponctuel")),
@@ -100,6 +144,8 @@ DEFAULT_SEVERITY: dict[Category, Severity] = {
     Category.BETON: Severity.MINEUR,
     Category.HUMIDITE: Severity.MINEUR,
     Category.GEOMETRIE: Severity.MINEUR,
+    Category.HYDRAULIQUE: Severity.MAJEUR,
+    Category.CHAUSSEE: Severity.MINEUR,
     Category.AUTRE: Severity.INFO,
 }
 
@@ -107,7 +153,9 @@ DEFAULT_SEVERITY: dict[Category, Severity] = {
 # wmax = 0,3 mm de l'EC2 pour les classes d'exposition usuelles ; à adapter au projet).
 CRACK_WIDTH_MAJOR_MM = 0.3
 
+# Éléments d'ouvrage, écrits sans accents. Les plus longs d'abord ("mur de tete" avant "mur").
 ELEMENTS = (
+    "mur de tete",
     "poteau",
     "poutre",
     "voile",
@@ -130,6 +178,16 @@ ELEMENTS = (
     "facade",
     "toiture",
     "menuiserie",
+    "dalot",
+    "buse",
+    "ponceau",
+    "pont",
+    "piste",
+    "chaussee",
+    "fosse",
+    "exutoire",
+    "perre",
+    "gabion",
 )
 
 _ELEMENT_RE = re.compile(
@@ -137,9 +195,10 @@ _ELEMENT_RE = re.compile(
     re.IGNORECASE,
 )
 _LEVEL_RE = re.compile(
-    r"\b(?:niveau\s+)?(?P<level>R\s?[+-]\s?\d+|RDC|rez-de-chauss[ée]e|sous-sol\s*\d*|SS\d)\b",
+    r"\b(?:niveau\s+)?(?P<level>R\s?[+-]\s?\d+|RDC|rez-de-chauss[ée]e|sous-sol(?:\s*\d+)?|SS\d)\b",
     re.IGNORECASE,
 )
+_PK_RE = re.compile(r"\bPK\s?(?P<km>\d+)\s?\+\s?(?P<m>\d{1,3})\b", re.IGNORECASE)
 _AXIS_RE = re.compile(r"\baxes?\s+(?P<axis>[A-Z0-9]{1,3}(?:\s*[-/]\s*[A-Z0-9]{1,3})?)\b")
 _MEASURE_RE = re.compile(r"(?<![\w.,])(?P<value>\d+(?:[.,]\d+)?)\s?(?P<unit>mm|cm|m²|m2|ml|m|%)(?![\w²])")
 _BULLET_RE = re.compile(r"^\s*(?:[-*•\u2013]|\d+[.)])\s*")
@@ -149,6 +208,12 @@ _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.;!?])\s+(?=[A-ZÀ-Ý])")
 def normalize(text: str) -> str:
     """Minuscules sans accents, pour une détection de mots-clés robuste."""
     decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def strip_accents(text: str) -> str:
+    """Retire les accents en conservant la casse (les références comme 'P3' restent intactes)."""
+    decomposed = unicodedata.normalize("NFKD", text)
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
@@ -187,7 +252,7 @@ def detect_severity(norm: str, category: Category, measures: list[Measure]) -> S
 
 
 def detect_element(text: str) -> str | None:
-    match = _ELEMENT_RE.search(text)
+    match = _ELEMENT_RE.search(strip_accents(text))
     if not match:
         return None
     kind = normalize(match["kind"])
@@ -202,6 +267,8 @@ def detect_location(text: str) -> str | None:
             if level["level"].upper().startswith(("R", "SS"))
             else level["level"]
         )
+    if pk := _PK_RE.search(text):
+        parts.append(f"PK {int(pk['km'])}+{int(pk['m']):03d}")
     if axis := _AXIS_RE.search(text):
         parts.append(f"axe {axis['axis']}")
     return ", ".join(parts) or None
@@ -226,7 +293,7 @@ class RuleBasedExtractor:
                     element=detect_element(line),
                     location=detect_location(line),
                     measures=measures,
-                    recommended_action=RECOMMENDED_ACTIONS[severity],
+                    recommended_action=recommended_action(category, severity),
                 )
             )
         return InspectionReport(context=context, observations=observations)
