@@ -1,0 +1,30 @@
+{"id": "B01", "texte": "Fissure verticale sur poteau P3 niveau R+1 axe B, ouverture 0,4 mm", "attendu": {"category": "fissure", "severity": "majeur", "element": "poteau P3", "location": "R+1, axe B"}}
+{"id": "B02", "texte": "Garde-corps manquant en rive de dalle R+2, risque de chute", "attendu": {"category": "securite", "severity": "critique", "element": "dalle", "location": "R+2"}}
+{"id": "B03", "texte": "Armatures apparentes et corrodées en sous-face de balcon B2", "attendu": {"category": "corrosion", "severity": "majeur", "element": "balcon B2", "location": null}}
+{"id": "B04", "texte": "Traces d'humidité en pied de voile V4 au sous-sol 1", "attendu": {"category": "humidite", "severity": "mineur", "element": "voile V4", "location": "sous-sol 1"}}
+{"id": "B05", "texte": "Léger nid de cailloux sur voile V7 RDC", "attendu": {"category": "beton", "severity": "mineur", "element": "voile V7", "location": "RDC"}}
+{"id": "B06", "texte": "Défaut d'aplomb poteau P8 R+1 : 12 mm sur 2,80 m", "attendu": {"category": "geometrie", "severity": "mineur", "element": "poteau P8", "location": "R+1"}}
+{"id": "B07", "texte": "Réservations gaines conformes au plan", "attendu": {"category": "autre", "severity": "info", "element": null, "location": null}}
+{"id": "B08", "texte": "Fissure fine 0,1 mm sur dalle D2 R+3", "attendu": {"category": "fissure", "severity": "mineur", "element": "dalle D2", "location": "R+3"}}
+{"id": "B09", "texte": "Fissure traversante sur linteau L5 RDC", "attendu": {"category": "fissure", "severity": "majeur", "element": "linteau L5", "location": "RDC"}}
+{"id": "B10", "texte": "Ouvrier sans casque sur l'échafaudage façade nord", "attendu": {"category": "securite", "severity": "majeur", "element": "facade", "location": null}}
+{"id": "B11", "texte": "Trémie non protégée au R+2 axe C", "attendu": {"category": "securite", "severity": "critique", "element": null, "location": "R+2, axe C"}}
+{"id": "B12", "texte": "Infiltration en toiture au droit de l'acrotère A1", "attendu": {"category": "humidite", "severity": "mineur", "element": "toiture", "location": null}}
+{"id": "B13", "texte": "Épaufrure en angle de poutre PO12 R+1", "attendu": {"category": "beton", "severity": "mineur", "element": "poutre PO12", "location": "R+1"}}
+{"id": "B14", "texte": "Flèche excessive constatée sur la poutre PO3 du R+2", "attendu": {"category": "structure", "severity": "majeur", "element": "poutre PO3", "location": "R+2"}}
+{"id": "B15", "texte": "Tassement différentiel de la semelle S4, urgent", "attendu": {"category": "structure", "severity": "critique", "element": "semelle S4", "location": null}}
+{"id": "B16", "texte": "Dalot D4 au PK 12+350 ensablé aux deux tiers", "attendu": {"category": "hydraulique", "severity": "majeur", "element": "dalot D4", "location": "PK 12+350"}}
+{"id": "B17", "texte": "Buse B2 obstruée par des branchages au PK 4+100", "attendu": {"category": "hydraulique", "severity": "majeur", "element": "buse B2", "location": "PK 4+100"}}
+{"id": "B18", "texte": "Affouillement en pied de culée C1 du pont", "attendu": {"category": "hydraulique", "severity": "majeur", "element": "culee C1", "location": null}}
+{"id": "B19", "texte": "Nids de poule sur la piste PK 3+200, légers", "attendu": {"category": "chaussee", "severity": "mineur", "element": "piste", "location": "PK 3+200"}}
+{"id": "B20", "texte": "Coupure de la piste au PK 7+040 après les pluies", "attendu": {"category": "chaussee", "severity": "critique", "element": "piste", "location": "PK 7+040"}}
+{"id": "B21", "texte": "Ornières profondes de 15 cm sur 200 m au PK 9+500", "attendu": {"category": "chaussee", "severity": "mineur", "element": null, "location": "PK 9+500"}}
+{"id": "B22", "texte": "Corrosion importante des garde-corps métalliques du pont", "attendu": {"category": "securite", "severity": "majeur", "element": "pont", "location": null}}
+{"id": "D01", "texte": "ça fissure pas mal en haut du P3 au 1er, genre 4 dixièmes", "attendu": {"category": "fissure", "severity": "majeur", "element": "poteau P3", "location": "R+1"}}
+{"id": "D02", "texte": "y'a plus de GC sur la rive au 2", "attendu": {"category": "securite", "severity": "critique", "element": "dalle", "location": "R+2"}}
+{"id": "D03", "texte": "fers à nu et rouillés sous le balcon côté rue", "attendu": {"category": "corrosion", "severity": "majeur", "element": "balcon", "location": null}}
+{"id": "D04", "texte": "le dalot du pk 12 est quasi bouché par le sable", "attendu": {"category": "hydraulique", "severity": "majeur", "element": "dalot", "location": "PK 12+000"}}
+{"id": "D05", "texte": "route plus praticable après le radier, l'eau a tout emporté", "attendu": {"category": "chaussee", "severity": "critique", "element": "radier", "location": null}}
+{"id": "D06", "texte": "voile V2 sous-sol mouillé en bas, ça suinte", "attendu": {"category": "humidite", "severity": "mineur", "element": "voile V2", "location": "sous-sol"}}
+{"id": "D07", "texte": "le poteau P8 il penche, on a mesuré 12 mm de faux aplomb", "attendu": {"category": "geometrie", "severity": "mineur", "element": "poteau P8", "location": null}}
+{"id": "D08", "texte": "RAS sur les menuiseries du bâtiment B", "attendu": {"category": "autre", "severity": "info", "element": "menuiserie", "location": null}}
