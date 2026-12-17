@@ -1,0 +1,11 @@
+services:
+  agent:
+    build: .
+    image: a2a-inspection-chantier:latest
+    ports:
+      - "8000:8000"
+    environment:
+      # URL annoncée dans l'Agent Card : celle par laquelle les clients joignent l'agent.
+      PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:8000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    restart: unless-stopped
