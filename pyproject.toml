@@ -18,6 +18,8 @@ dependencies = [
 [project.scripts]
 inspection-agent = "agent_to_agent:main"
 inspection-client = "agent_to_agent.client:main"
+inspection-eval = "agent_to_agent.evaluation:main"
+inspection-simulate = "agent_to_agent.simulation:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
